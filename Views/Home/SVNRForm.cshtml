@@ -1,0 +1,26 @@
+@model SVNRValidierungsTool.Models.SVNRFormModel;
+
+<h1>Social security number</h1>
+
+<form asp-action="SVNRForm" method="post">
+    <div class="mb-3">
+        <label asp-for="SSN" class="form-label">Social security number</label>
+        <input asp-for="SSN" class="form-control" inputmode="numeric" autocomplete="off" maxlength="10" oninput="this.value = this.value.replace(/\D/g, '')"/>
+        <span asp-validation-for="SSN" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Birthday" class="form-label"></label>
+        <input asp-for="Birthday" class="form-control" inputmode="numeric"
+            min="@DateTime.Today.AddYears(-120).ToString("yyyy-MM-dd")"
+            max="@DateTime.Today.ToString("yyyy-MM-dd")"
+            data-msg-min="Please enter a valid date of birth"
+            data-msg-max="Birthday can't be in the future"/>
+        <span asp-validation-for="Birthday" class="text-danger"></span>
+    </div>
+
+    <button type="Submit" class="btn btn-primary">Submit</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}
