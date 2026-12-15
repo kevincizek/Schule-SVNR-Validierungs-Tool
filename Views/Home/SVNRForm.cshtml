@@ -10,11 +10,7 @@
     </div>
     <div class="mb-3">
         <label asp-for="Birthday" class="form-label"></label>
-        <input asp-for="Birthday" class="form-control" inputmode="numeric"
-            min="@DateTime.Today.AddYears(-120).ToString("yyyy-MM-dd")"
-            max="@DateTime.Today.ToString("yyyy-MM-dd")"
-            data-msg-min="Please enter a valid date of birth"
-            data-msg-max="Birthday can't be in the future"/>
+        <input asp-for="Birthday" class="form-control" inputmode="numeric"/>
         <span asp-validation-for="Birthday" class="text-danger"></span>
     </div>
 
