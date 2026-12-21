@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SVNRValidierungsTool.Models;
+using System.Text.Json;
+using QRCoder;
 
 namespace SVNRValidierungsTool.Controllers;
 
@@ -22,25 +24,33 @@ public class HomeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult SVNRForm(SVNRFormModel model)
-    {
-
-        var today = DateOnly.FromDateTime(DateTime.Today);
-
-        if (model.Birthday > today)
-        {
-            ModelState.AddModelError(nameof(model.Birthday), "Birthday can't be in the future");
-        }
-
-        if (model.Birthday < today.AddYears(-120))
-        {
-            ModelState.AddModelError(nameof(model.Birthday), "Please enter a valid date of birth");
-        }
-
-        if (!ModelState.IsValid)
-        {
+    public IActionResult Svnr(SVNRFormModel model) {
+        if (!ModelState.IsValid) {
             return View(model);
         }
-        return RedirectToAction(nameof(Index));
+
+        var result = new SvnrResultViewModel
+        {
+            SocialSecurityNumber = model.SSN,
+            Birthday = model.Birthday!.Value,
+            ValidatedAt = DateTimeOffset.Now,
+            Status = "valid"
+        };
+
+        string payload = JsonSerializer.Serialize(new
+        {
+            svnr = result.SocialSecurityNumber,
+            geburtsdatum = result.Birthday.ToString("yyyy-MM-dd"),
+            validierungszeitpunkt = result.ValidatedAt.ToString("yyyy-MM-ddTHH:mm:sszzz"),
+            validierungsstatus = result.Status
+        });
+
+        using var generator = new QRCodeGenerator();
+        using var qrData = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.Q);
+        byte[] png = new PngByteQRCode(qrData).GetGraphic(10);
+
+        result.QrCodeBase64 = Convert.ToBase64String(png);
+
+        return View("SvnrResult", result);
     }
 }
