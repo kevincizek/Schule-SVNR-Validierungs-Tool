@@ -1,0 +1,45 @@
+@model List<SVNRValidierungsTool.Models.SvnrValidation>
+
+<h1>Validation history</h1>
+
+@if (!Model.Any())
+{
+    <p>No validations yet.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>SVNR</th>
+                <th>Date of birth</th>
+                <th>Timestamp</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.SSN</td>
+                    <td>@(v.Birthday?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>@v.ValidatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                    <td>
+                        @if (v.IsValid)
+                        {
+                            <span class="badge bg-success">gültig</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">ungültig</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="SvnrResult" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">QR-Code anzeigen</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -2,7 +2,7 @@
 
 <h1>Social security number</h1>
 
-<form asp-action="Svnr" method="post">
+<form asp-action="SVNRForm" method="post">
     <div class="mb-3">
         <label asp-for="SSN" class="form-label">Social security number</label>
         <input asp-for="SSN" class="form-control" inputmode="numeric" autocomplete="off" maxlength="10" oninput="this.value = this.value.replace(/\D/g, '')"/>
